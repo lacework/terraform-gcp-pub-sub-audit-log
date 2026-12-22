@@ -100,6 +100,25 @@ variable "pubsub_subscription_labels" {
   description = "Set of labels which will be added to the subscription"
 }
 
+variable "pubsub_subscription_expiration_ttl" {
+  type        = string
+  default     = null
+  description = "How long the subscription may go without subscriber activity before GCP deletes it, as seconds ending in 's' (at least \"86400s\"). Set \"\" for a subscription that never expires. Defaults to null, which keeps GCP's default of 31 days"
+
+  validation {
+    condition = (
+      var.pubsub_subscription_expiration_ttl == null ||
+      var.pubsub_subscription_expiration_ttl == "" ||
+      try(
+        can(regex("^[0-9]+(\\.[0-9]{1,9})?s$", var.pubsub_subscription_expiration_ttl)) &&
+        tonumber(trimsuffix(var.pubsub_subscription_expiration_ttl, "s")) >= 86400,
+        false
+      )
+    )
+    error_message = "The pubsub_subscription_expiration_ttl must be \"\" (never expires) or seconds ending in 's' of at least \"86400s\" (1 day)."
+  }
+}
+
 variable "k8s_filter" {
   type        = bool
   default     = true
