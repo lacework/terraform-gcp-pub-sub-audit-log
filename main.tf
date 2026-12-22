@@ -139,6 +139,13 @@ resource "google_pubsub_subscription" "lacework_subscription" {
   message_retention_duration = "432000s"
   labels                     = merge(var.labels, var.pubsub_subscription_labels)
   depends_on                 = [google_pubsub_topic.lacework_topic]
+
+  dynamic "expiration_policy" {
+    for_each = var.pubsub_subscription_expiration_ttl == null ? [] : [1]
+    content {
+      ttl = var.pubsub_subscription_expiration_ttl
+    }
+  }
 }
 
 resource "google_logging_project_sink" "lacework_project_sink" {
